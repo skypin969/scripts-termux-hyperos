@@ -149,7 +149,7 @@ done
 clear
 garis_atas
 baris "$PUTIH_TEBAL" "$JUDUL_SCRIPT"
-baris "$PUTIH" "target: $NILAI"
+baris "$PUTIH" "target : $NILAI"
 garis_tengah
 
 GAGAL=0

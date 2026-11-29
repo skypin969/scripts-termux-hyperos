@@ -138,7 +138,7 @@ TARGET="$NILAI"
 clear
 garis_atas
 baris "$PUTIH_TEBAL" "NAMA ICON"
-baris "$PUTIH" "target: $TARGET"
+baris "$PUTIH" "target : $TARGET"
 garis_tengah
 
 sebelum=$(baca)
