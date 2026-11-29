@@ -24,7 +24,7 @@ pkg install curl
 
 Cukup jalankan satu perintah di Termux. Perintah ini langsung mengambil script dari repo ini lalu menjalankannya.
 
-Scale animation:
+### Scale animation
 
 ```
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/scale-animation.sh)
@@ -36,7 +36,7 @@ Setelah dijalankan, pilih nomor 1 sampai 3 di menu:
 - `2` untuk 0.5 (cepat)
 - `3` untuk 1.0 (normal)
 
-Disable icon name:
+### Disable icon name
 
 ```
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/disable-icon-name.sh)
@@ -47,7 +47,7 @@ Setelah dijalankan, ketik nilai di menu:
 - `0` untuk mengaktifkan nama icon
 - `1` untuk menonaktifkan nama icon
 
-Tekstur lanjutan & Recent app tumpuk & Gaya visual:
+### Tekstur lanjutan & Recent app tumpuk & Gaya visual
 
 ```
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/tekstur-recent-app.sh)
