@@ -18,7 +18,7 @@ pkg install curl
 |------|--------|
 | `scale-animation.sh` | Mengubah skala animasi window, transisi, dan animator menjadi 0.0, 0.5, atau 1.0 |
 | `disable-icon-name.sh` | Mengaktifkan atau menonaktifkan nama ikon di home screen |
-| `tekstur-recent-app.sh` | Mengatur cpulevel dan gpulevel ke 6 untuk mengaktifkan Tekstur & Recent app tumpuk (HyperOS 3) atau Tekstur & Gaya visual (HyperOS 4) |
+| `tekstur-recent-app.sh` | Mengatur cpulevel dan gpulevel ke 6 untuk mengaktifkan Tekstur lanjutan & Recent app tumpuk & Gaya visual (HyperOS 3: Tekstur dan Recent app tumpuk; HyperOS 4: Tekstur dan Gaya visual) |
 
 ## Cara menjalankan
 
@@ -47,7 +47,7 @@ Setelah dijalankan, ketik nilai di menu:
 - `0` untuk mengaktifkan nama icon
 - `1` untuk menonaktifkan nama icon
 
-Tekstur & Recent tumpuk & Gaya visual:
+Tekstur lanjutan & Recent app tumpuk & Gaya visual:
 
 ```
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/tekstur-recent-app.sh)

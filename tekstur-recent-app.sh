@@ -17,9 +17,16 @@ RESET='\033[0m'
 KOLOM=50                       # lebar kotak total (kolom)
 ISI=$((KOLOM - 4))             # lebar area teks di dalam kotak
 PROPS=(persist.sys.computility.cpulevel persist.sys.computility.gpulevel)
-JUDUL_SCRIPT="TEKSTUR & RECENT TUMPUK & GAYA VISUAL"
+JUDUL_1="TEKSTUR LANJUTAN & RECENT APP TUMPUK"
+JUDUL_2="& GAYA VISUAL"
 
 # ---------- Fungsi bantu ----------
+
+# Judul dua baris di dalam kotak
+judul() {
+    baris "$PUTIH_TEBAL" "$JUDUL_1"
+    baris "$PUTIH_TEBAL" "$JUDUL_2"
+}
 
 # Membaca nilai properti saat ini (kosong ditampilkan sebagai "kosong")
 baca_prop() {
@@ -88,7 +95,7 @@ baris_input() {
 tampil_menu() {
     clear
     garis_atas
-    baris "$PUTIH_TEBAL" "$JUDUL_SCRIPT"
+    judul
     baris "$PUTIH" "masukkan nilai"
     garis_tengah
     baris_dua "$ORANYE" "cpulevel :" "$PUTIH" "$(baca_prop "${PROPS[0]}")"
@@ -106,7 +113,7 @@ tampil_menu() {
 # ---------- Cek su ----------
 clear
 garis_atas
-baris "$PUTIH_TEBAL" "$JUDUL_SCRIPT"
+judul
 garis_tengah
 
 if ! command -v su >/dev/null 2>&1; then
@@ -142,7 +149,7 @@ done
 # ---------- Layar 2: hasil setelah memasukkan nilai ----------
 clear
 garis_atas
-baris "$PUTIH_TEBAL" "$JUDUL_SCRIPT"
+judul
 baris "$PUTIH" "target : $NILAI"
 garis_tengah
 
