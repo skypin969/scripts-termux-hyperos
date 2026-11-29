@@ -2,6 +2,7 @@
 # ==========================================================
 # disable-icon-name.sh
 # Mengaktifkan atau menonaktifkan nama ikon di home screen (butuh akses root)
+# Ketik 0 untuk mengaktifkan, 1 untuk menonaktifkan
 # Tampilan: kotak 50 kolom
 # ==========================================================
 
@@ -60,6 +61,14 @@ baris_kiri() {
     printf " ${ORANYE}|${RESET} ${warna}%s${RESET}%*s ${ORANYE}|${RESET}\n" "$teks" "$sisa" ""
 }
 
+# Satu baris dengan dua warna: label dan nilai, rata kiri
+baris_dua() {
+    local w1="$1" t1="$2" w2="$3" t2="$4"
+    local sisa=$(( ISI - ${#t1} - 1 - ${#t2} ))
+    printf " ${ORANYE}|${RESET} ${w1}%s${RESET} ${w2}%s${RESET}%*s ${ORANYE}|${RESET}\n" \
+        "$t1" "$t2" "$sisa" ""
+}
+
 # Baris prompt di dalam kotak, lalu garis penutup di bawahnya.
 # Kursor dikembalikan ke posisi setelah teks prompt agar angka yang diketik tepat di situ.
 baris_input() {
@@ -70,22 +79,22 @@ baris_input() {
     printf "\033[2A\033[%dG" $(( 4 + ${#teks} ))
 }
 
-# Menampilkan menu pilihan (layar 1)
+# Menampilkan layar input nilai (layar 1)
 # Argumen $1: pesan error (boleh kosong)
 tampil_menu() {
     clear
     garis_atas
     baris "$PUTIH_TEBAL" "NAMA ICON"
-    baris "$PUTIH" "pilih aksi"
+    baris "$PUTIH" "masukkan nilai"
     garis_tengah
-    baris_kiri "$PUTIH" "[ 1 ] aktifkan nama icon"
-    baris_kiri "$PUTIH" "[ 2 ] nonaktifkan nama icon"
+    baris_dua "$ORANYE" "untuk aktifkan    :" "$PUTIH" "0"
+    baris_dua "$ORANYE" "untuk nonaktifkan :" "$PUTIH" "1"
     garis_tengah
     if [ -n "$1" ]; then
         baris_kiri "$MERAH" "$1"
         garis_tengah
     fi
-    baris_input "Pilih nomor [1-2]: "
+    baris_input "Masukkan nilai : "
 }
 
 # ---------- Cek su ----------
@@ -113,22 +122,22 @@ baris "$HIJAU" "[OK] Akses root aktif"
 garis_bawah
 echo ""
 
-# ---------- Layar 1: pilih aksi ----------
+# ---------- Layar 1: masukkan nilai ----------
 pesan=""
 while true; do
     tampil_menu "$pesan"
-    read -r pilihan
-    case "$pilihan" in
-        1) TARGET=0; JUDUL="AKTIFKAN NAMA ICON"; break ;;
-        2) TARGET=1; JUDUL="NONAKTIFKAN NAMA ICON"; break ;;
-        *) pesan="[X] Pilih angka 1 atau 2" ;;
-    esac
+    read -r NILAI
+    if [ "$NILAI" = "0" ] || [ "$NILAI" = "1" ]; then
+        break
+    fi
+    pesan="[X] Masukkan angka 0 atau 1"
 done
+TARGET="$NILAI"
 
-# ---------- Layar 2: hasil setelah memilih ----------
+# ---------- Layar 2: hasil setelah memasukkan nilai ----------
 clear
 garis_atas
-baris "$PUTIH_TEBAL" "$JUDUL"
+baris "$PUTIH_TEBAL" "NAMA ICON"
 baris "$PUTIH" "target: $TARGET"
 garis_tengah
 
@@ -154,6 +163,7 @@ if [ -z "$sekarang" ] || [ "$sekarang" = "null" ]; then
     sekarang="default"
 fi
 baris_kiri "$PUTIH_TEBAL" "Hasil akhir"
+baris "" ""
 if [ "$sekarang" = "$TARGET" ]; then
     baris_kiri "$HIJAU" "[OK] $KUNCI = $sekarang"
 else

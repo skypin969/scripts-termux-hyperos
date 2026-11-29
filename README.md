@@ -42,10 +42,10 @@ Disable icon name:
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/disable-icon-name.sh)
 ```
 
-Setelah dijalankan, pilih nomor di menu:
+Setelah dijalankan, ketik nilai di menu:
 
-- `1` untuk mengaktifkan nama icon (nilai 0)
-- `2` untuk menonaktifkan nama icon (nilai 1)
+- `0` untuk mengaktifkan nama icon
+- `1` untuk menonaktifkan nama icon
 
 Tekstur lanjutan dan Recent app tumpuk:
 
