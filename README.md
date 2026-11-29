@@ -53,7 +53,12 @@ Tekstur lanjutan dan Recent app tumpuk:
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/tekstur-recent-app.sh)
 ```
 
-Script menampilkan nilai bawaan cpulevel dan gpulevel di HP Anda. Ketik `5` atau `6` untuk mengaktifkan, atau ketik nilai bawaan yang tampil untuk mengembalikan. Setelah itu restart HP.
+Script menampilkan nilai bawaan cpulevel dan gpulevel di HP Anda. Ketik `6` untuk mengaktifkan, atau ketik nilai bawaan yang tampil untuk mengembalikan. Setelah itu restart HP.
+
+Hasilnya tergantung versi HyperOS:
+
+- **HyperOS 3:** nilai `6` mengaktifkan Tekstur lanjutan dan Recent app tumpuk.
+- **HyperOS 4:** nilai `6` hanya mengaktifkan Gaya visual. Tekstur lanjutan dan Recent app tumpuk tidak aktif.
 
 Jika muncul permintaan izin root dari Magisk atau KernelSU, pilih **Izinkan**.
 

@@ -95,7 +95,7 @@ tampil_menu() {
     baris_dua "$ORANYE" "cpulevel :" "$PUTIH" "$BAWAAN_CPU"
     baris_dua "$ORANYE" "gpulevel :" "$PUTIH" "$BAWAAN_GPU"
     garis_tengah
-    baris_dua "$ORANYE" "untuk aktifkan :" "$PUTIH" "5 atau 6"
+    baris_dua "$ORANYE" "untuk aktifkan :" "$PUTIH" "6"
     baris_dua "$ORANYE" "untuk kembali  :" "$PUTIH" "Ketika nilai bawaan"
     garis_tengah
     if [ -n "$1" ]; then
