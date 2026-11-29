@@ -17,7 +17,7 @@ RESET='\033[0m'
 KOLOM=50                       # lebar kotak total (kolom)
 ISI=$((KOLOM - 4))             # lebar area teks di dalam kotak
 PROPS=(persist.sys.computility.cpulevel persist.sys.computility.gpulevel)
-JUDUL_SCRIPT="TEKSTUR LANJUTAN & RECENT APP TUMPUK"
+JUDUL_SCRIPT="TEKSTUR & RECENT TUMPUK & GAYA VISUAL"
 
 # ---------- Fungsi bantu ----------
 
@@ -91,12 +91,7 @@ tampil_menu() {
     baris "$PUTIH_TEBAL" "$JUDUL_SCRIPT"
     baris "$PUTIH" "masukkan nilai"
     garis_tengah
-    baris_kiri "$HIJAU" "Nilai sekarang (bawaan)"
-    baris_dua "$ORANYE" "cpulevel :" "$PUTIH" "$BAWAAN_CPU"
-    baris_dua "$ORANYE" "gpulevel :" "$PUTIH" "$BAWAAN_GPU"
-    garis_tengah
     baris_dua "$ORANYE" "untuk aktifkan :" "$PUTIH" "6"
-    baris_dua "$ORANYE" "untuk kembali  :" "$PUTIH" "Ketika nilai bawaan"
     garis_tengah
     if [ -n "$1" ]; then
         baris_kiri "$MERAH" "$1"
@@ -129,10 +124,6 @@ fi
 baris "$HIJAU" "[OK] Akses root aktif"
 garis_bawah
 echo ""
-
-# ---------- Baca nilai bawaan HP ----------
-BAWAAN_CPU=$(baca_prop "${PROPS[0]}")
-BAWAAN_GPU=$(baca_prop "${PROPS[1]}")
 
 # ---------- Layar 1: masukkan nilai ----------
 pesan=""
