@@ -2,7 +2,7 @@
 # ==========================================================
 # scale-animation.sh
 # Mengubah skala animasi Android menjadi 0.5 (butuh akses root)
-# Tampilan: slider horizontal, skala 0 sampai 1
+# Tampilan: kotak 50 kolom, pas untuk layar Termux di HP
 # ==========================================================
 
 HIJAU='\033[1;32m'
@@ -14,7 +14,9 @@ TEBAL='\033[1m'
 RESET='\033[0m'
 
 TARGET="0.5"
-LEBAR=30                       # panjang slider dalam karakter
+KOLOM=50                       # lebar kotak total (kolom)
+ISI=$((KOLOM - 4))             # lebar area teks di dalam kotak
+LEBAR=30                       # panjang slider (karakter)
 PENGATURAN=(window_animation_scale transition_animation_scale animator_duration_scale)
 TOTAL=${#PENGATURAN[@]}
 GAGAL=0
@@ -47,9 +49,30 @@ ke_ratusan() {
     echo $(( 10#$ip * 100 + 10#$fp ))
 }
 
-# Menggambar slider dengan posisi penanda dari nilai ratusan
-# Contoh: slider 50  ->  ├───────────────●──────────────┤
-slider() {
+# Mengulang satu karakter sebanyak N kali
+ulang() {
+    local i
+    for ((i = 0; i < $2; i++)); do
+        printf "%s" "$1"
+    done
+}
+
+# Garis-garis kotak (lebar total = KOLOM)
+garis_atas()   { printf "${CYAN}┌"; ulang "─" $((KOLOM - 2)); printf "┐${RESET}\n"; }
+garis_tengah() { printf "${CYAN}├"; ulang "─" $((KOLOM - 2)); printf "┤${RESET}\n"; }
+garis_bawah()  { printf "${CYAN}└"; ulang "─" $((KOLOM - 2)); printf "┘${RESET}\n"; }
+
+# Satu baris teks di dalam kotak.
+# Teks harus ASCII agar lebarnya bisa dihitung dengan benar.
+baris() {
+    local warna="$1" teks="$2"
+    local sisa=$(( ISI - ${#teks} ))
+    printf "${CYAN}│${RESET} ${warna}%s${RESET}%*s ${CYAN}│${RESET}\n" "$teks" "$sisa" ""
+}
+
+# Satu baris slider di dalam kotak (tanpa newline, supaya bisa ditimpa)
+# Panjang visual: "0 " + "├" + (LEBAR+1) + "┤" + " 1" = LEBAR + 7
+slider_baris() {
     local posisi=$(( $1 * LEBAR / 100 ))
     local hasil="" i
     for ((i = 0; i <= LEBAR; i++)); do
@@ -61,48 +84,53 @@ slider() {
             hasil+="─"
         fi
     done
-    printf "%s" "$hasil"
+    local sisa=$(( ISI - (LEBAR + 7) ))
+    printf "\r${CYAN}│${RESET} ${ABU}0${RESET} ├%s┤ ${ABU}1${RESET}%*s ${CYAN}│${RESET}" "$hasil" "$sisa" ""
 }
 
-# Menggerakkan penanda dari nilai awal ke nilai akhir
+# Menggeser penanda slider dari nilai awal ke nilai akhir
 geser() {
     local dari=$1 ke=$2 langkah
     if [ "$dari" -le "$ke" ]; then
         for ((langkah = dari; langkah <= ke; langkah += 4)); do
-            printf "\r  0 ├%s┤ 1   " "$(slider "$langkah")"
+            slider_baris "$langkah"
             sleep 0.03
         done
     else
         for ((langkah = dari; langkah >= ke; langkah -= 4)); do
-            printf "\r  0 ├%s┤ 1   " "$(slider "$langkah")"
+            slider_baris "$langkah"
             sleep 0.03
         done
     fi
-    printf "\r  0 ├%s┤ 1   " "$(slider "$ke")"
+    slider_baris "$ke"
+    printf "\n"
 }
 
 # ---------- Tampilan awal ----------
 clear
-echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-echo -e "${CYAN}   SCALE ANIMATION${RESET}  ${ABU}target${RESET} ${TEBAL}${TARGET}${RESET}"
-echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-echo ""
+garis_atas
+baris "$TEBAL$CYAN" "SCALE ANIMATION"
+baris "$ABU" "target: $TARGET"
+garis_tengah
 
 # ---------- Cek su ----------
 if ! command -v su >/dev/null 2>&1; then
-    echo -e "  ${MERAH}✗ Perintah 'su' tidak ditemukan.${RESET}"
-    echo -e "${ABU}    Pastikan perangkat sudah di-root.${RESET}"
+    baris "$MERAH" "[X] Perintah 'su' tidak ditemukan."
+    baris "$ABU" "    Pastikan perangkat sudah di-root."
+    garis_bawah
     exit 1
 fi
 
-echo -e "  ${KUNING}◌ Memeriksa akses root...${RESET}"
+baris "$KUNING" "Memeriksa akses root..."
 if [ "$(su -c 'id -u' 2>/dev/null)" != "0" ]; then
-    echo -e "  ${MERAH}✗ Akses root ditolak${RESET}"
-    echo -e "${ABU}    Izinkan Termux di Magisk atau KernelSU, lalu jalankan ulang.${RESET}"
+    baris "$MERAH" "[X] Akses root ditolak."
+    baris "$ABU" "    Izinkan Termux di Magisk atau KernelSU,"
+    baris "$ABU" "    lalu jalankan ulang."
+    garis_bawah
     exit 1
 fi
-echo -e "  ${HIJAU}✔ Akses root aktif${RESET}"
-echo ""
+baris "$HIJAU" "[OK] Akses root aktif"
+baris "" ""
 
 # ---------- Geser slider satu per satu ----------
 TARGET_RATUSAN=$(ke_ratusan "$TARGET")
@@ -110,40 +138,44 @@ NO=0
 for nama in "${PENGATURAN[@]}"; do
     NO=$((NO + 1))
     sebelum_teks=$(baca "$nama")
+    if [ -z "$sebelum_teks" ] || [ "$sebelum_teks" = "null" ]; then
+        sebelum_teks="default"
+    fi
     sebelum=$(ke_ratusan "$sebelum_teks")
-    [ -z "$sebelum_teks" ] || [ "$sebelum_teks" = "null" ] && sebelum_teks="default"
 
-    echo -e "  ${KUNING}[$NO/$TOTAL]${RESET} ${TEBAL}$nama${RESET}"
-    echo -e "        ${ABU}sekarang ${RESET}${sebelum_teks}  ${ABU}->${RESET}  ${TEBAL}${TARGET}${RESET}"
-    echo ""
-
+    baris "$KUNING" "[$NO/$TOTAL] $nama"
+    baris "$ABU" "sekarang $sebelum_teks -> $TARGET"
+    slider_baris "$sebelum"
+    printf "\n"
     geser "$sebelum" "$TARGET_RATUSAN"
 
     if ubah "$nama"; then
-        printf "  ${HIJAU}✔ berhasil${RESET}\n"
+        baris "$HIJAU" "[OK] berhasil"
     else
-        printf "  ${MERAH}✗ gagal${RESET}\n"
+        baris "$MERAH" "[X] gagal"
         GAGAL=$((GAGAL + 1))
     fi
-    echo ""
+    baris "" ""
 done
 
 # ---------- Hasil akhir ----------
-echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+garis_tengah
+baris "$TEBAL" "Hasil akhir"
 for nama in "${PENGATURAN[@]}"; do
     sekarang=$(baca "$nama")
-    [ -z "$sekarang" ] || [ "$sekarang" = "null" ] && sekarang="default"
-    if [ "$sekarang" = "$TARGET" ]; then
-        tanda="${HIJAU}●${RESET}"
-    else
-        tanda="${MERAH}●${RESET}"
+    if [ -z "$sekarang" ] || [ "$sekarang" = "null" ]; then
+        sekarang="default"
     fi
-    printf "  %b  %-28s %s\n" "$tanda" "$nama" "$sekarang"
+    if [ "$sekarang" = "$TARGET" ]; then
+        baris "$HIJAU" "[OK] $nama = $sekarang"
+    else
+        baris "$MERAH" "[X]  $nama = $sekarang"
+    fi
 done
-echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-
+baris "" ""
 if [ "$GAGAL" -eq 0 ]; then
-    echo -e "  ${HIJAU}Selesai: ${TOTAL}/${TOTAL} pengaturan berhasil${RESET}"
+    baris "$HIJAU" "Selesai: $TOTAL dari $TOTAL berhasil"
 else
-    echo -e "  ${MERAH}Selesai: $GAGAL dari ${TOTAL} pengaturan gagal${RESET}"
+    baris "$MERAH" "Selesai: $GAGAL dari $TOTAL gagal"
 fi
+garis_bawah
