@@ -18,7 +18,7 @@ pkg install curl
 |------|--------|
 | `scale-animation.sh` | Mengubah skala animasi window, transisi, dan animator menjadi 0.0, 0.5, atau 1.0 |
 | `disable-icon-name.sh` | Mengaktifkan atau menonaktifkan nama ikon di home screen |
-| `tekstur-recent-app.sh` | Mengatur Tekstur lanjutan HyperOS dan Recent app tumpuk (cpulevel dan gpulevel) |
+| `tekstur-recent-app.sh` | Mengatur cpulevel dan gpulevel. Di HyperOS 4 (Redmi) mengaktifkan Tekstur lanjutan dan Gaya visual. Recent app tumpuk belum bisa diaktifkan |
 
 ## Cara menjalankan
 
@@ -58,7 +58,9 @@ Script menampilkan nilai bawaan cpulevel dan gpulevel di HP Anda. Ketik `6` untu
 Hasilnya tergantung versi HyperOS:
 
 - **HyperOS 3:** nilai `6` mengaktifkan Tekstur lanjutan dan Recent app tumpuk.
-- **HyperOS 4:** nilai `6` hanya mengaktifkan Gaya visual. Tekstur lanjutan dan Recent app tumpuk tidak aktif.
+- **HyperOS 4:** nilai `6` mengaktifkan Tekstur lanjutan dan Gaya visual. Recent app tumpuk belum ditemukan cara mengaktifkannya.
+
+Di HyperOS 4, Tekstur lanjutan dan Gaya visual tetap aktif walaupun nilainya dikembalikan ke bawaan.
 
 Jika muncul permintaan izin root dari Magisk atau KernelSU, pilih **Izinkan**.
 
