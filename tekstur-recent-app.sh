@@ -170,6 +170,7 @@ garis_tengah
 # ---------- Hasil akhir ----------
 BERHASIL=0
 baris_kiri "$PUTIH_TEBAL" "Hasil akhir"
+baris "" ""
 for k in "${PROPS[@]}"; do
     sekarang=$(baca_prop "$k")
     if [ "$sekarang" = "$NILAI" ]; then
@@ -182,9 +183,10 @@ for k in "${PROPS[@]}"; do
 done
 baris "" ""
 if [ "$GAGAL" -eq 0 ]; then
-    baris_kiri "$HIJAU" "Selesai: $BERHASIL dari 2 berhasil"
+    baris_kiri "$HIJAU" "Selesai : $BERHASIL dari 2 berhasil"
 else
-    baris_kiri "$MERAH" "Selesai: $BERHASIL dari 2 berhasil"
+    baris_kiri "$MERAH" "Selesai : $BERHASIL dari 2 berhasil"
 fi
+baris "" ""
 baris_kiri "$ORANYE" "[!] Restart HP untuk menerapkan perubahan"
 garis_bawah
