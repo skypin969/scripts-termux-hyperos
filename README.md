@@ -17,7 +17,7 @@ pkg install curl
 | File | Fungsi |
 |------|--------|
 | `scale-animation.sh` | Mengubah skala animasi window, transisi, dan animator menjadi 0.0, 0.5, atau 1.0 |
-| `disable-icon-name.sh` | Menonaktifkan nama ikon di home screen |
+| `disable-icon-name.sh` | Mengaktifkan atau menonaktifkan nama ikon di home screen |
 
 ## Cara menjalankan
 
@@ -40,6 +40,11 @@ Disable icon name:
 ```
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/disable-icon-name.sh)
 ```
+
+Setelah dijalankan, pilih nomor di menu:
+
+- `1` untuk mengaktifkan nama icon (nilai 0)
+- `2` untuk menonaktifkan nama icon (nilai 1)
 
 Jika muncul permintaan izin root dari Magisk atau KernelSU, pilih **Izinkan**.
 
