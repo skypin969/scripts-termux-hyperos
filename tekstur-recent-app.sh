@@ -91,6 +91,9 @@ tampil_menu() {
     baris "$PUTIH_TEBAL" "$JUDUL_SCRIPT"
     baris "$PUTIH" "masukkan nilai"
     garis_tengah
+    baris_dua "$ORANYE" "cpulevel :" "$PUTIH" "$(baca_prop "${PROPS[0]}")"
+    baris_dua "$ORANYE" "gpulevel :" "$PUTIH" "$(baca_prop "${PROPS[1]}")"
+    garis_tengah
     baris_dua "$ORANYE" "untuk aktifkan :" "$PUTIH" "6"
     garis_tengah
     if [ -n "$1" ]; then
