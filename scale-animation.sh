@@ -2,7 +2,7 @@
 # ==========================================================
 # scale-animation.sh
 # Mengubah skala animasi Android menjadi 0.5 (butuh akses root)
-# Tampilan: kotak 50 kolom, pas untuk layar Termux di HP
+# Tampilan: kotak 50 kolom, hanya karakter ASCII agar lebarnya sama di semua font
 # ==========================================================
 
 HIJAU='\033[1;32m'
@@ -16,7 +16,7 @@ RESET='\033[0m'
 TARGET="0.5"
 KOLOM=50                       # lebar kotak total (kolom)
 ISI=$((KOLOM - 4))             # lebar area teks di dalam kotak
-LEBAR=30                       # panjang slider (karakter)
+LEBAR=$((ISI - 7))             # panjang slider (karakter), memenuhi area isi
 PENGATURAN=(window_animation_scale transition_animation_scale animator_duration_scale)
 TOTAL=${#PENGATURAN[@]}
 GAGAL=0
@@ -58,34 +58,39 @@ ulang() {
 }
 
 # Garis-garis kotak (lebar total = KOLOM)
-garis_atas()   { printf "${CYAN}┌"; ulang "─" $((KOLOM - 2)); printf "┐${RESET}\n"; }
-garis_tengah() { printf "${CYAN}├"; ulang "─" $((KOLOM - 2)); printf "┤${RESET}\n"; }
-garis_bawah()  { printf "${CYAN}└"; ulang "─" $((KOLOM - 2)); printf "┘${RESET}\n"; }
+garis_atas()   { printf "${CYAN}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_tengah() { printf "${CYAN}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_bawah()  { printf "${CYAN}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
 
-# Satu baris teks di dalam kotak.
+# Satu baris teks di dalam kotak, dibuat rata tengah
+# agar jarak kiri dan kanan kotak sama.
 # Teks harus ASCII agar lebarnya bisa dihitung dengan benar.
 baris() {
     local warna="$1" teks="$2"
     local sisa=$(( ISI - ${#teks} ))
-    printf "${CYAN}│${RESET} ${warna}%s${RESET}%*s ${CYAN}│${RESET}\n" "$teks" "$sisa" ""
+    local kiri=$(( sisa / 2 ))
+    local kanan=$(( sisa - kiri ))
+    printf "${CYAN}|${RESET}%*s${warna}%s${RESET}%*s${CYAN}|${RESET}\n" \
+        $(( kiri + 1 )) "" "$teks" $(( kanan + 1 )) ""
 }
 
 # Satu baris slider di dalam kotak (tanpa newline, supaya bisa ditimpa)
-# Panjang visual: "0 " + "├" + (LEBAR+1) + "┤" + " 1" = LEBAR + 7
+# Panjang visual: "0 " + "+" + (LEBAR+1) + "+" + " 1" = LEBAR + 7
+# LEBAR dipilih agar slider memenuhi area isi kotak dengan jarak kiri-kanan sama.
 slider_baris() {
     local posisi=$(( $1 * LEBAR / 100 ))
     local hasil="" i
     for ((i = 0; i <= LEBAR; i++)); do
         if [ "$i" -eq "$posisi" ]; then
-            hasil+="●"
+            hasil+="O"
         elif [ "$i" -eq $(( LEBAR / 2 )) ]; then
-            hasil+="┆"
+            hasil+=":"
         else
-            hasil+="─"
+            hasil+="-"
         fi
     done
     local sisa=$(( ISI - (LEBAR + 7) ))
-    printf "\r${CYAN}│${RESET} ${ABU}0${RESET} ├%s┤ ${ABU}1${RESET}%*s ${CYAN}│${RESET}" "$hasil" "$sisa" ""
+    printf "\r${CYAN}|${RESET} ${ABU}0${RESET} [%s] ${ABU}1${RESET}%*s ${CYAN}|${RESET}" "$hasil" "$sisa" ""
 }
 
 # Menggeser penanda slider dari nilai awal ke nilai akhir
