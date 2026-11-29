@@ -2,17 +2,19 @@
 # ==========================================================
 # scale-animation.sh
 # Mengubah skala animasi Android menjadi 0.5 (butuh akses root)
+# Tampilan: slider horizontal, skala 0 sampai 1
 # ==========================================================
 
-MERAH='\033[1;31m'
 HIJAU='\033[1;32m'
 KUNING='\033[1;33m'
-BIRU='\033[1;36m'
+MERAH='\033[1;31m'
+CYAN='\033[1;36m'
 ABU='\033[0;90m'
 TEBAL='\033[1m'
 RESET='\033[0m'
 
 TARGET="0.5"
+LEBAR=30                       # panjang slider dalam karakter
 PENGATURAN=(window_animation_scale transition_animation_scale animator_duration_scale)
 TOTAL=${#PENGATURAN[@]}
 GAGAL=0
@@ -29,49 +31,61 @@ ubah() {
     su -c "settings put global $1 $TARGET" >/dev/null 2>&1
 }
 
-# Mengganti nilai kosong atau "null" menjadi "default"
-nilai_bersih() {
-    if [ -z "$1" ] || [ "$1" = "null" ]; then
-        echo "default"
-    else
-        echo "$1"
+# Mengubah nilai desimal menjadi ratusan, contoh: 0.5 -> 50, 1.0 -> 100
+# Nilai kosong, "null", atau tidak valid dianggap 100 (default Android)
+ke_ratusan() {
+    local v="$1" ip fp
+    if ! [[ "$v" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+        echo 100
+        return
     fi
+    ip=${v%%.*}
+    fp=${v#*.}
+    [ "$fp" = "$v" ] && fp=0
+    fp="${fp}00"
+    fp=${fp:0:2}
+    echo $(( 10#$ip * 100 + 10#$fp ))
 }
 
-# Membuat bar progres, contoh: bar 50
-bar() {
-    local persen=$1
-    local lebar=24
-    local isi=$(( persen * lebar / 100 ))
+# Menggambar slider dengan posisi penanda dari nilai ratusan
+# Contoh: slider 50  ->  ├───────────────●──────────────┤
+slider() {
+    local posisi=$(( $1 * LEBAR / 100 ))
     local hasil="" i
-    for ((i = 0; i < lebar; i++)); do
-        if [ "$i" -lt "$isi" ]; then
-            hasil+="█"
+    for ((i = 0; i <= LEBAR; i++)); do
+        if [ "$i" -eq "$posisi" ]; then
+            hasil+="●"
+        elif [ "$i" -eq $(( LEBAR / 2 )) ]; then
+            hasil+="┆"
         else
-            hasil+="░"
+            hasil+="─"
         fi
     done
     printf "%s" "$hasil"
 }
 
-# Membuat garis horizontal sepanjang 44 karakter
-garis() {
-    local i
-    for ((i = 0; i < 44; i++)); do
-        printf "═"
-    done
-}
-
-# Menampilkan judul dalam kotak
-kotak() {
-    echo -e "${BIRU}╔$(garis)╗${RESET}"
-    printf "${BIRU}║${RESET}%-44s${BIRU}║${RESET}\n" "  $1"
-    echo -e "${BIRU}╚$(garis)╝${RESET}"
+# Menggerakkan penanda dari nilai awal ke nilai akhir
+geser() {
+    local dari=$1 ke=$2 langkah
+    if [ "$dari" -le "$ke" ]; then
+        for ((langkah = dari; langkah <= ke; langkah += 4)); do
+            printf "\r  0 ├%s┤ 1   " "$(slider "$langkah")"
+            sleep 0.03
+        done
+    else
+        for ((langkah = dari; langkah >= ke; langkah -= 4)); do
+            printf "\r  0 ├%s┤ 1   " "$(slider "$langkah")"
+            sleep 0.03
+        done
+    fi
+    printf "\r  0 ├%s┤ 1   " "$(slider "$ke")"
 }
 
 # ---------- Tampilan awal ----------
 clear
-kotak "SCALE ANIMATION  ->  $TARGET"
+echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+echo -e "${CYAN}   SCALE ANIMATION${RESET}  ${ABU}target${RESET} ${TEBAL}${TARGET}${RESET}"
+echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
 echo ""
 
 # ---------- Cek su ----------
@@ -89,47 +103,47 @@ if [ "$(su -c 'id -u' 2>/dev/null)" != "0" ]; then
 fi
 echo -e "  ${HIJAU}✔ Akses root aktif${RESET}"
 echo ""
-echo -e "  ${TEBAL}Mengubah ${TOTAL} pengaturan animasi${RESET}"
-echo ""
 
-# ---------- Ubah nilai satu per satu ----------
+# ---------- Geser slider satu per satu ----------
+TARGET_RATUSAN=$(ke_ratusan "$TARGET")
 NO=0
 for nama in "${PENGATURAN[@]}"; do
     NO=$((NO + 1))
-    sebelum=$(nilai_bersih "$(baca "$nama")")
+    sebelum_teks=$(baca "$nama")
+    sebelum=$(ke_ratusan "$sebelum_teks")
+    [ -z "$sebelum_teks" ] || [ "$sebelum_teks" = "null" ] && sebelum_teks="default"
 
     echo -e "  ${KUNING}[$NO/$TOTAL]${RESET} ${TEBAL}$nama${RESET}"
-    printf "        %s  ->  %s\n" "$sebelum" "$TARGET"
+    echo -e "        ${ABU}sekarang ${RESET}${sebelum_teks}  ${ABU}->${RESET}  ${TEBAL}${TARGET}${RESET}"
+    echo ""
 
-    for p in 0 25 50 75 100; do
-        printf "\r        ${BIRU}%s${RESET} %3d%%" "$(bar "$p")" "$p"
-        sleep 0.08
-    done
+    geser "$sebelum" "$TARGET_RATUSAN"
 
     if ubah "$nama"; then
-        printf "\r        ${HIJAU}%s${RESET} 100%%  ${HIJAU}✔${RESET}\n" "$(bar 100)"
+        printf "  ${HIJAU}✔ berhasil${RESET}\n"
     else
-        printf "\r        ${MERAH}%s${RESET}   ${MERAH}✗ gagal${RESET}\n" "$(bar 0)"
+        printf "  ${MERAH}✗ gagal${RESET}\n"
         GAGAL=$((GAGAL + 1))
     fi
     echo ""
 done
 
 # ---------- Hasil akhir ----------
-echo -e "  ${TEBAL}Hasil akhir${RESET}"
+echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
 for nama in "${PENGATURAN[@]}"; do
-    sekarang=$(nilai_bersih "$(baca "$nama")")
+    sekarang=$(baca "$nama")
+    [ -z "$sekarang" ] || [ "$sekarang" = "null" ] && sekarang="default"
     if [ "$sekarang" = "$TARGET" ]; then
-        tanda="${HIJAU}✔${RESET}"
+        tanda="${HIJAU}●${RESET}"
     else
-        tanda="${MERAH}✗${RESET}"
+        tanda="${MERAH}●${RESET}"
     fi
     printf "  %b  %-28s %s\n" "$tanda" "$nama" "$sekarang"
 done
-echo ""
+echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
 
 if [ "$GAGAL" -eq 0 ]; then
-    kotak "SELESAI - semua pengaturan berhasil"
+    echo -e "  ${HIJAU}Selesai: ${TOTAL}/${TOTAL} pengaturan berhasil${RESET}"
 else
-    kotak "SELESAI - $GAGAL pengaturan gagal"
+    echo -e "  ${MERAH}Selesai: $GAGAL dari ${TOTAL} pengaturan gagal${RESET}"
 fi
