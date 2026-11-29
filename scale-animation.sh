@@ -1,8 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # ==========================================================
 # scale-animation.sh
-# Mengubah skala animasi Android menjadi 0.5 (butuh akses root)
-# Tampilan: kotak 50 kolom, hanya karakter ASCII agar lebarnya sama di semua font
+# Mengubah skala animasi Android (butuh akses root)
+# Pilih nilai dari menu, atau ketik sendiri antara 0 dan 1
+# Tampilan: kotak 50 kolom
 # ==========================================================
 
 # Skema warna: oranye, putih, hijau (berhasil), merah (gagal)
@@ -13,19 +14,11 @@ HIJAU='\033[1;32m'
 MERAH='\033[1;31m'
 RESET='\033[0m'
 
-# Nama lama tetap dipakai agar bagian lain script tidak berubah
-KUNING="$ORANYE"
-CYAN="$ORANYE"
-ABU="$PUTIH"
-TEBAL="$PUTIH_TEBAL"
-
-TARGET="0.5"
 KOLOM=50                       # lebar kotak total (kolom)
 ISI=$((KOLOM - 4))             # lebar area teks di dalam kotak
-LEBAR=$((ISI - 7))             # panjang slider (karakter), memenuhi area isi
+LEBAR=$((ISI - 7))             # panjang slider (karakter)
 PENGATURAN=(window_animation_scale transition_animation_scale animator_duration_scale)
 TOTAL=${#PENGATURAN[@]}
-GAGAL=0
 
 # ---------- Fungsi bantu ----------
 
@@ -34,7 +27,7 @@ baca() {
     su -c "settings get global $1" 2>/dev/null | tr -d '\r'
 }
 
-# Mengubah nilai menjadi TARGET sebagai root
+# Mengubah nilai sebagai root
 ubah() {
     su -c "settings put global $1 $TARGET" >/dev/null 2>&1
 }
@@ -64,25 +57,22 @@ ulang() {
 }
 
 # Garis-garis kotak (lebar total = KOLOM)
-garis_atas()   { printf "${CYAN}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
-garis_tengah() { printf "${CYAN}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
-garis_bawah()  { printf "${CYAN}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_atas()   { printf "${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_tengah() { printf "${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_bawah()  { printf "${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
 
-# Satu baris teks di dalam kotak, dibuat rata tengah
-# agar jarak kiri dan kanan kotak sama.
+# Satu baris teks di dalam kotak, rata tengah.
 # Teks harus ASCII agar lebarnya bisa dihitung dengan benar.
 baris() {
     local warna="$1" teks="$2"
     local sisa=$(( ISI - ${#teks} ))
     local kiri=$(( sisa / 2 ))
     local kanan=$(( sisa - kiri ))
-    printf "${CYAN}|${RESET}%*s${warna}%s${RESET}%*s${CYAN}|${RESET}\n" \
+    printf "${ORANYE}|${RESET}%*s${warna}%s${RESET}%*s${ORANYE}|${RESET}\n" \
         $(( kiri + 1 )) "" "$teks" $(( kanan + 1 )) ""
 }
 
 # Satu baris slider di dalam kotak (tanpa newline, supaya bisa ditimpa)
-# Panjang visual: "0 " + "+" + (LEBAR+1) + "+" + " 1" = LEBAR + 7
-# LEBAR dipilih agar slider memenuhi area isi kotak dengan jarak kiri-kanan sama.
 slider_baris() {
     local posisi=$(( $1 * LEBAR / 100 ))
     local hasil="" i
@@ -96,7 +86,7 @@ slider_baris() {
         fi
     done
     local sisa=$(( ISI - (LEBAR + 7) ))
-    printf "\r${CYAN}|${RESET} ${ABU}0${RESET} [%s] ${ABU}1${RESET}%*s ${CYAN}|${RESET}" "$hasil" "$sisa" ""
+    printf "\r${ORANYE}|${RESET} ${PUTIH}0${RESET} [%s] ${PUTIH}1${RESET}%*s ${ORANYE}|${RESET}" "$hasil" "$sisa" ""
 }
 
 # Menggeser penanda slider dari nilai awal ke nilai akhir
@@ -117,34 +107,80 @@ geser() {
     printf "\n"
 }
 
-# ---------- Tampilan awal ----------
-clear
-garis_atas
-baris "$TEBAL$CYAN" "SCALE ANIMATION"
-baris "$ABU" "target: $TARGET"
-garis_tengah
+# Menampilkan menu pilihan nilai (layar 1)
+tampil_menu() {
+    clear
+    garis_atas
+    baris "$PUTIH_TEBAL" "SCALE ANIMATION"
+    baris "$PUTIH" "pilih nilai skala animasi"
+    garis_tengah
+    baris "$PUTIH" "[1] 0.0   mati (tanpa animasi)"
+    baris "$PUTIH" "[2] 0.5   cepat (setengah durasi)"
+    baris "$PUTIH" "[3] 1.0   normal (bawaan Android)"
+    baris "$PUTIH" "[4] ketik sendiri (0 sampai 1)"
+    garis_bawah
+}
+
+# Meminta nilai sendiri sampai benar (0 sampai 1)
+minta_nilai_sendiri() {
+    local masukan
+    while true; do
+        read -r -p "  Masukkan nilai (0 - 1): " masukan
+        if [[ "$masukan" =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "$(ke_ratusan "$masukan")" -le 100 ]; then
+            echo "$masukan"
+            return
+        fi
+        echo -e "  ${MERAH}[X] Nilai harus antara 0 dan 1${RESET}" >&2
+    done
+}
 
 # ---------- Cek su ----------
+clear
+garis_atas
+baris "$PUTIH_TEBAL" "SCALE ANIMATION"
+garis_tengah
+
 if ! command -v su >/dev/null 2>&1; then
     baris "$MERAH" "[X] Perintah 'su' tidak ditemukan."
-    baris "$ABU" "    Pastikan perangkat sudah di-root."
+    baris "$PUTIH" "Pastikan perangkat sudah di-root."
     garis_bawah
     exit 1
 fi
 
-baris "$KUNING" "Memeriksa akses root..."
+baris "$ORANYE" "Memeriksa akses root..."
 if [ "$(su -c 'id -u' 2>/dev/null)" != "0" ]; then
     baris "$MERAH" "[X] Akses root ditolak."
-    baris "$ABU" "    Izinkan Termux di Magisk atau KernelSU,"
-    baris "$ABU" "    lalu jalankan ulang."
+    baris "$PUTIH" "Izinkan Termux di Magisk atau KernelSU,"
+    baris "$PUTIH" "lalu jalankan ulang."
     garis_bawah
     exit 1
 fi
 baris "$HIJAU" "[OK] Akses root aktif"
-baris "" ""
+garis_bawah
+echo ""
 
-# ---------- Geser slider satu per satu ----------
+# ---------- Layar 1: pilih nilai ----------
+tampil_menu
+while true; do
+    read -r -p "  Pilih nomor [1-4]: " pilihan
+    case "$pilihan" in
+        1) TARGET="0.0"; break ;;
+        2) TARGET="0.5"; break ;;
+        3) TARGET="1.0"; break ;;
+        4) TARGET=$(minta_nilai_sendiri); break ;;
+        *) echo -e "  ${MERAH}[X] Pilih angka 1 sampai 4${RESET}" >&2 ;;
+    esac
+done
+
+# ---------- Layar 2: hasil setelah memilih ----------
+clear
+garis_atas
+baris "$PUTIH_TEBAL" "SCALE ANIMATION"
+baris "$PUTIH" "target: $TARGET"
+garis_tengah
+
 TARGET_RATUSAN=$(ke_ratusan "$TARGET")
+GAGAL=0
 NO=0
 for nama in "${PENGATURAN[@]}"; do
     NO=$((NO + 1))
@@ -154,8 +190,8 @@ for nama in "${PENGATURAN[@]}"; do
     fi
     sebelum=$(ke_ratusan "$sebelum_teks")
 
-    baris "$KUNING" "[$NO/$TOTAL] $nama"
-    baris "$ABU" "sekarang $sebelum_teks -> $TARGET"
+    baris "$ORANYE" "[$NO/$TOTAL] $nama"
+    baris "$PUTIH" "sekarang $sebelum_teks -> $TARGET"
     slider_baris "$sebelum"
     printf "\n"
     geser "$sebelum" "$TARGET_RATUSAN"
@@ -171,16 +207,17 @@ done
 
 # ---------- Hasil akhir ----------
 garis_tengah
-baris "$TEBAL" "Hasil akhir"
+baris "$PUTIH_TEBAL" "Hasil akhir"
 for nama in "${PENGATURAN[@]}"; do
     sekarang=$(baca "$nama")
     if [ -z "$sekarang" ] || [ "$sekarang" = "null" ]; then
         sekarang="default"
     fi
-    if [ "$sekarang" = "$TARGET" ]; then
+    if [ "$(ke_ratusan "$sekarang")" -eq "$TARGET_RATUSAN" ]; then
         baris "$HIJAU" "[OK] $nama = $sekarang"
     else
         baris "$MERAH" "[X]  $nama = $sekarang"
+        GAGAL=$((GAGAL + 1))
     fi
 done
 baris "" ""
