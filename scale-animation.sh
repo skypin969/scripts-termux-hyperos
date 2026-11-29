@@ -57,9 +57,9 @@ ulang() {
 }
 
 # Garis-garis kotak (lebar total = KOLOM)
-garis_atas()   { printf "${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
-garis_tengah() { printf "${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
-garis_bawah()  { printf "${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_atas()   { printf " ${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_tengah() { printf " ${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
+garis_bawah()  { printf " ${ORANYE}+"; ulang "-" $((KOLOM - 2)); printf "+${RESET}\n"; }
 
 # Satu baris teks di dalam kotak, rata tengah.
 # Teks harus ASCII agar lebarnya bisa dihitung dengan benar.
@@ -68,8 +68,15 @@ baris() {
     local sisa=$(( ISI - ${#teks} ))
     local kiri=$(( sisa / 2 ))
     local kanan=$(( sisa - kiri ))
-    printf "${ORANYE}|${RESET}%*s${warna}%s${RESET}%*s${ORANYE}|${RESET}\n" \
+    printf " ${ORANYE}|${RESET}%*s${warna}%s${RESET}%*s${ORANYE}|${RESET}\n" \
         $(( kiri + 1 )) "" "$teks" $(( kanan + 1 )) ""
+}
+
+# Satu baris teks di dalam kotak, rata kiri dengan jarak satu spasi.
+baris_kiri() {
+    local warna="$1" teks="$2"
+    local sisa=$(( ISI - ${#teks} ))
+    printf " ${ORANYE}|${RESET} ${warna}%s${RESET}%*s ${ORANYE}|${RESET}\n" "$teks" "$sisa" ""
 }
 
 # Satu baris slider di dalam kotak (tanpa newline, supaya bisa ditimpa)
@@ -86,7 +93,7 @@ slider_baris() {
         fi
     done
     local sisa=$(( ISI - (LEBAR + 7) ))
-    printf "\r${ORANYE}|${RESET} ${PUTIH}0${RESET} [%s] ${PUTIH}1${RESET}%*s ${ORANYE}|${RESET}" "$hasil" "$sisa" ""
+    printf "\r ${ORANYE}|${RESET} ${PUTIH}0${RESET} [%s] ${PUTIH}1${RESET}%*s ${ORANYE}|${RESET}" "$hasil" "$sisa" ""
 }
 
 # Menggeser penanda slider dari nilai awal ke nilai akhir
@@ -114,10 +121,10 @@ tampil_menu() {
     baris "$PUTIH_TEBAL" "SCALE ANIMATION"
     baris "$PUTIH" "pilih nilai skala animasi"
     garis_tengah
-    baris "$PUTIH" "[1] 0.0   mati (tanpa animasi)"
-    baris "$PUTIH" "[2] 0.5   cepat (setengah durasi)"
-    baris "$PUTIH" "[3] 1.0   normal (bawaan Android)"
-    baris "$PUTIH" "[4] ketik sendiri (0 sampai 1)"
+    baris_kiri "$PUTIH" "[1] 0.0   mati (tanpa animasi)"
+    baris_kiri "$PUTIH" "[2] 0.5   cepat (setengah durasi)"
+    baris_kiri "$PUTIH" "[3] 1.0   normal (bawaan Android)"
+    baris_kiri "$PUTIH" "[4] ketik sendiri (0 sampai 1)"
     garis_bawah
 }
 
