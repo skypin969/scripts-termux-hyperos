@@ -115,30 +115,32 @@ geser() {
 }
 
 # Menampilkan menu pilihan nilai (layar 1)
+# Argumen $1: pesan error (boleh kosong)
 tampil_menu() {
     clear
     garis_atas
     baris "$PUTIH_TEBAL" "SCALE ANIMATION"
     baris "$PUTIH" "pilih nilai skala animasi"
     garis_tengah
-    baris_kiri "$PUTIH" "[1] 0.0   mati (tanpa animasi)"
-    baris_kiri "$PUTIH" "[2] 0.5   cepat (setengah durasi)"
-    baris_kiri "$PUTIH" "[3] 1.0   normal (bawaan Android)"
-    baris_kiri "$PUTIH" "[4] ketik sendiri (0 sampai 1)"
-    garis_bawah
+    baris_kiri "$PUTIH" "[ 1 ] 0.0   mati (tanpa animasi)"
+    baris_kiri "$PUTIH" "[ 2 ] 0.5   cepat (setengah durasi)"
+    baris_kiri "$PUTIH" "[ 3 ] 1.0   normal (bawaan Android)"
+    garis_tengah
+    if [ -n "$1" ]; then
+        baris_kiri "$MERAH" "$1"
+        garis_tengah
+    fi
+    baris_input "Pilih nomor [1-3]: "
 }
 
-# Meminta nilai sendiri sampai benar (0 sampai 1)
-minta_nilai_sendiri() {
-    local masukan
-    while true; do
-        read -r -p "  Masukkan nilai (0 - 1): " masukan
-        if [[ "$masukan" =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "$(ke_ratusan "$masukan")" -le 100 ]; then
-            echo "$masukan"
-            return
-        fi
-        echo -e "  ${MERAH}[X] Nilai harus antara 0 dan 1${RESET}" >&2
-    done
+# Baris prompt di dalam kotak, lalu garis penutup di bawahnya.
+# Kursor dikembalikan ke posisi setelah teks prompt agar angka yang diketik tepat di situ.
+baris_input() {
+    local teks="$1"
+    local sisa=$(( ISI - ${#teks} ))
+    printf " ${ORANYE}|${RESET} ${PUTIH}%s${RESET}%*s ${ORANYE}|${RESET}\n" "$teks" "$sisa" ""
+    garis_bawah
+    printf "\033[2A\033[%dG" $(( 4 + ${#teks} ))
 }
 
 # ---------- Cek su ----------
@@ -167,15 +169,15 @@ garis_bawah
 echo ""
 
 # ---------- Layar 1: pilih nilai ----------
-tampil_menu
+pesan=""
 while true; do
-    read -r -p "  Pilih nomor [1-4]: " pilihan
+    tampil_menu "$pesan"
+    read -r pilihan
     case "$pilihan" in
         1) TARGET="0.0"; break ;;
         2) TARGET="0.5"; break ;;
         3) TARGET="1.0"; break ;;
-        4) TARGET=$(minta_nilai_sendiri); break ;;
-        *) echo -e "  ${MERAH}[X] Pilih angka 1 sampai 4${RESET}" >&2 ;;
+        *) pesan="[X] Pilih angka 1 sampai 3" ;;
     esac
 done
 

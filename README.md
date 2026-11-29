@@ -16,7 +16,7 @@ pkg install curl
 
 | File | Fungsi |
 |------|--------|
-| `scale-animation.sh` | Mengubah skala animasi window, transisi, dan animator. Pilih 0, 0.5, atau 1, atau ketik nilai sendiri antara 0 dan 1 |
+| `scale-animation.sh` | Mengubah skala animasi window, transisi, dan animator menjadi 0.0, 0.5, atau 1.0 |
 | `disable-icon-name.sh` | Menonaktifkan nama ikon di home screen |
 
 ## Cara menjalankan
@@ -29,12 +29,11 @@ Scale animation:
 bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/scale-animation.sh)
 ```
 
-Setelah dijalankan, pilih nomor 1 sampai 4 di menu:
+Setelah dijalankan, pilih nomor 1 sampai 3 di menu:
 
 - `1` untuk 0.0 (animasi mati)
 - `2` untuk 0.5 (cepat)
 - `3` untuk 1.0 (normal)
-- `4` untuk mengetik nilai sendiri antara 0 dan 1
 
 Disable icon name:
 
