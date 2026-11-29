@@ -5,13 +5,19 @@
 # Tampilan: kotak 50 kolom, hanya karakter ASCII agar lebarnya sama di semua font
 # ==========================================================
 
+# Skema warna: oranye, putih, hijau (berhasil), merah (gagal)
+ORANYE='\033[1;38;5;208m'
+PUTIH='\033[0;97m'
+PUTIH_TEBAL='\033[1;97m'
 HIJAU='\033[1;32m'
-KUNING='\033[1;33m'
 MERAH='\033[1;31m'
-CYAN='\033[1;36m'
-ABU='\033[0;90m'
-TEBAL='\033[1m'
 RESET='\033[0m'
+
+# Nama lama tetap dipakai agar bagian lain script tidak berubah
+KUNING="$ORANYE"
+CYAN="$ORANYE"
+ABU="$PUTIH"
+TEBAL="$PUTIH_TEBAL"
 
 TARGET="0.5"
 KOLOM=50                       # lebar kotak total (kolom)
