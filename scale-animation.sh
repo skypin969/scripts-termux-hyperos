@@ -185,7 +185,7 @@ done
 clear
 garis_atas
 baris "$PUTIH_TEBAL" "SCALE ANIMATION"
-baris "$PUTIH" "target: $TARGET"
+baris "$PUTIH" "target : $TARGET"
 garis_tengah
 
 TARGET_RATUSAN=$(ke_ratusan "$TARGET")
@@ -217,6 +217,7 @@ done
 # ---------- Hasil akhir ----------
 garis_tengah
 baris "$PUTIH_TEBAL" "Hasil akhir"
+baris "" ""
 for nama in "${PENGATURAN[@]}"; do
     sekarang=$(baca "$nama")
     if [ -z "$sekarang" ] || [ "$sekarang" = "null" ]; then
