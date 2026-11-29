@@ -18,6 +18,7 @@ pkg install curl
 |------|--------|
 | `scale-animation.sh` | Mengubah skala animasi window, transisi, dan animator menjadi 0.0, 0.5, atau 1.0 |
 | `disable-icon-name.sh` | Mengaktifkan atau menonaktifkan nama ikon di home screen |
+| `tekstur-recent-app.sh` | Mengatur Tekstur lanjutan HyperOS dan Recent app tumpuk (cpulevel dan gpulevel) |
 
 ## Cara menjalankan
 
@@ -45,6 +46,14 @@ Setelah dijalankan, pilih nomor di menu:
 
 - `1` untuk mengaktifkan nama icon (nilai 0)
 - `2` untuk menonaktifkan nama icon (nilai 1)
+
+Tekstur lanjutan dan Recent app tumpuk:
+
+```
+bash <(curl -sL https://raw.githubusercontent.com/skypin969/scripts-termux-hyperos/main/tekstur-recent-app.sh)
+```
+
+Script menampilkan nilai bawaan cpulevel dan gpulevel di HP Anda. Ketik `5` atau `6` untuk mengaktifkan, atau ketik nilai bawaan yang tampil untuk mengembalikan. Setelah itu restart HP.
 
 Jika muncul permintaan izin root dari Magisk atau KernelSU, pilih **Izinkan**.
 
